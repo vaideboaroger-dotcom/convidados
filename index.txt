@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Convidados — Casamento A & N</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #fdf6f0 0%, #f7e8e0 100%);
+    color: #3a1f1f;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header { text-align: center; padding: 32px 16px 24px; }
+  header h1 {
+    font-size: 2rem; font-weight: 700; letter-spacing: 1px;
+    color: #6b1f2a;
+  }
+  header p { margin-top: 6px; color: #9c6b6b; font-size: 0.95rem; }
+  .total-badge {
+    display: inline-block; margin-top: 12px; padding: 6px 16px;
+    background: linear-gradient(90deg, #6b1f2a, #8b2c3a);
+    color: #fff; border-radius: 999px; font-size: 0.85rem;
+    letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(107,31,42,0.3);
+  }
+  .search-box { position: sticky; top: 16px; z-index: 10; margin: 24px 0; }
+  .search-box input {
+    width: 100%; padding: 16px 20px; font-size: 1rem;
+    border: 2px solid #e8cfc7; border-radius: 14px; outline: none;
+    background: #fff; box-shadow: 0 4px 16px rgba(107,31,42,0.08);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-box input:focus {
+    border-color: #6b1f2a;
+    box-shadow: 0 6px 24px rgba(107,31,42,0.2);
+  }
+  .category {
+    background: #fff; border-radius: 16px; margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(107,31,42,0.08); overflow: hidden;
+    border: 1px solid #f0e0da;
+  }
+  .category-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 20px;
+    background: linear-gradient(90deg, #fdf6f0, #f7e8e0);
+    border-bottom: 1px solid #f0e0da;
+    font-weight: 600; font-size: 1.05rem; color: #6b1f2a;
+  }
+  .category-header .count { font-size: 0.85rem; color: #b08a8a; font-weight: 400; }
+  .guest-list { list-style: none; }
+  .guest-list li {
+    display: flex; justify-content: space-between;
+    padding: 12px 20px; border-bottom: 1px solid #f8efec;
+    font-size: 0.95rem;
+  }
+  .guest-list li:last-child { border-bottom: none; }
+  .guest-list li .qty {
+    font-weight: 600; color: #6b1f2a; min-width: 32px; text-align: right;
+  }
+  .guest-list li .qty.sn { color: #c9a9a9; font-weight: 400; }
+  .no-result {
+    display: none; text-align: center; padding: 48px 20px;
+    color: #9c6b6b; font-size: 1.05rem; background: #fff;
+    border-radius: 16px; box-shadow: 0 4px 16px rgba(107,31,42,0.08);
+    border: 1px solid #f0e0da;
+  }
+  .no-result.show { display: block; }
+  footer { text-align: center; padding: 32px 0; color: #b08a8a; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💍 Lista de Convidados</h1>
+    <p>Casamento na Igreja — A &amp; N</p>
+    <div class="total-badge">Total Geral: 433 pessoas</div>
+  </header>
+
+  <div class="search-box">
+    <input type="text" id="search" placeholder="Buscar convidado pelo nome..." autocomplete="off">
+  </div>
+
+  <div id="noResult" class="no-result">❌ Convidado não encontrado.</div>
+  <div id="categories"></div>
+
+  <footer>Feito com 💍 para o casamento A &amp; N</footer>
+</div>
+
+<script>
+const convidados = {
+  "Família Noiva": [
+    ["MAE + GERALDO", "02"], ["SELMA", "03"], ["PAULINHA", "07"], ["MARTA", "07"],
+    ["ROGER", "02"], ["ALEX", "04"], ["RENATO", "02"], ["VALDIR", "02"],
+    ["VANDA", "02"], ["KALINE", "03"], ["LUCAS", "02"], ["CLAUDIO", "03"],
+    ["BETA", "02"], ["DENISE", "04"], ["BETANIA", "05"], ["SANDRA", "02"],
+    ["LARISSA", "04"], ["DANIELE", "04"], ["LEIA", "02"], ["TAYNA", "02"],
+    ["ERIKA", "02"], ["CARMINHA", "02"], ["EVIN", "02"], ["NINA", "02"],
+    ["KAKA", "04"], ["MAIA", "03"], ["THIBERIO", "04"], ["THIAGO", "03"],
+    ["EVA", "02"], ["VICTOR", "02"], ["M.CLARA", "02"], ["ELVIS", "01"]
+  ],
+  "Família Noivo": [
+    ["FCA + FCO", "02"], ["LEDA", "03"], ["OCENI", "04"], ["TILINHA", "03"],
+    ["VICTOR", "02"], ["SANDRA", "04"], ["JUNIOR", "03"], ["ANTONIO", "02"],
+    ["DANIEL", "02"], ["DANILO", "02"], ["MARCIO", "05"], ["MIGUEL", "06"]
+  ],
+  "Funcionários": [
+    ["WERLY", "02"], ["EDILANIA", "02"], ["EDUARDO", "03"], ["JACKSON", "04"],
+    ["GABRIEL", "02"], ["MARCELO", "02"], ["RONALDO", "02"], ["HALISON", "02"],
+    ["PETRONIO", "03"], ["FELIPE", "02"], ["RODRIGO", "04"], ["MAZINHO", "05"],
+    ["SR. CHICO", "02"], ["ISAIAS", "02"], ["GEOVAN", "02"], ["ZOMINHA", "02"],
+    ["VILANEIS", "02"], ["EMERSON", "02"], ["ROGERIO", "02"]
+  ],
+  "Clientes": [
+    ["INACIO", "02"], ["ZOMINHA", "03"], ["CARLINHOS", "04"], ["FANDERLAN", "04"],
+    ["EDCARLOS", "02"], ["ERIVANO", "04"], ["CICERO", "02"], ["REGIS", "03"],
+    ["DIEGO", "04"], ["YARLEY", "05"], ["IGOR", "02"], ["JANDEILSON", "02"],
+    ["SANTANA", "05"], ["ELIZABETE", "02"], ["VICENTE", "s/n"], ["ELZA", "04"]
+  ],
+  "Amigos": [
+    ["AGAMENOR", "02"], ["OBERLANIA", "04"], ["PLACIDO", "02"], ["MARGARIDA", "09"],
+    ["TATA", "02"], ["MARILENE", "03"], ["LENINHA", "02"], ["JAELDO", "03"],
+    ["MAZINHO F", "02"], ["DJALMA", "02"], ["DANTAS", "02"], ["GERALDA", "09"],
+    ["DORIAN", "03"], ["DEVANIA", "03"], ["JR. DORIAN", "03"], ["NAZATE", "02"],
+    ["BETO", "03"], ["LEKSANDR", "03"], ["CHAGAS", "02"], ["MARLENE", "02"],
+    ["VANESSA", "02"], ["APARECIDA", "03"], ["MARQUINHO", "03"], ["CRISTINA", "04"],
+    ["JOSIENE", "02"], ["IRENE", "04"], ["RENAN", "08"], ["CORRINHA", "03"],
+    ["DR. ALAN", "02"], ["MUNDA", "01"], ["BATATINHA", "02"], ["BEBEA", "02"],
+    ["JR + PATRICIA", "04"], ["VIVIANE", "02"], ["DEMO", "02"], ["LUZINETE", "01"],
+    ["NEITON", "02"], ["MARIA V", "02"], ["BETO DELCA", "02"], ["ROSANGELA", "02"],
+    ["QUEIROZ", "02"], ["ROSALIA", "03"], ["SAFIRA", "04"], ["ROSEAN", "02"],
+    ["CLAUDIO", "04"], ["MARA", "03"], ["DORINHA", "04"], ["LOZO", "02"],
+    ["MARILENE", "03"], ["RONY", "03"], ["LENINHA", "03"], ["VIVI", "04"],
+    ["CLEGIO", "04"], ["MARIA", "01"], ["RITA", "04"], ["VAL LUHRAS", "s/n"],
+    ["MEIRE + LOLO", "02"], ["CLESIE", "01"], ["FERNANDA", "03"], ["DEBORA", "04"],
+    ["LOIO", "03"], ["AILTON LIRA", "s/n"], ["JOSENILDE ROMEIRO", "s/n"],
+    ["CORINILVA", "03"], ["NETO", "02"], ["CIDA FERNANDES", "03"],
+    ["HILDE FERNANDES", "02"], ["JOSIENE PACHECO", "s/n"], ["TANDE MEIRE", "s/n"],
+    ["TANIA", "s/n"], ["TELMA", "s/n"]
+  ]
+};
+
+const normalize = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const categoriesEl = document.getElementById("categories");
+const searchInput = document.getElementById("search");
+const noResultEl = document.getElementById("noResult");
+
+function render(filter = "") {
+  const term = normalize(filter.trim());
+  categoriesEl.innerHTML = "";
+  let anyVisible = false;
+
+  for (const [cat, list] of Object.entries(convidados)) {
+    const filtered = term ? list.filter(([name]) => normalize(name).includes(term)) : list;
+    if (filtered.length === 0) continue;
+    anyVisible = true;
+
+    const catDiv = document.createElement("div");
+    catDiv.className = "category";
+
+    const header = document.createElement("div");
+    header.className = "category-header";
+    header.innerHTML = `<span>${cat}</span><span class="count">${filtered.length} convidado(s)</span>`;
+    catDiv.appendChild(header);
+
+    const ul = document.createElement("ul");
+    ul.className = "guest-list";
+
+    filtered.forEach(([name, qty]) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${name}</span><span class="qty ${qty === "s/n" ? "sn" : ""}">${qty}</span>`;
+      ul.appendChild(li);
+    });
+
+    catDiv.appendChild(ul);
+    categoriesEl.appendChild(catDiv);
+  }
+
+  noResultEl.classList.toggle("show", !anyVisible);
+}
+
+render();
+searchInput.addEventListener("input", e => render(e.target.value));
+</script>
+</body>
+</html>
