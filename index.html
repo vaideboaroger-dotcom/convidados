@@ -15,10 +15,7 @@
   }
   .container { max-width: 900px; margin: 0 auto; }
   header { text-align: center; padding: 32px 16px 24px; }
-  header h1 {
-    font-size: 2rem; font-weight: 700; letter-spacing: 1px;
-    color: #6b1f2a;
-  }
+  header h1 { font-size: 2rem; font-weight: 700; letter-spacing: 1px; color: #6b1f2a; }
   header p { margin-top: 6px; color: #9c6b6b; font-size: 0.95rem; }
   .total-badge {
     display: inline-block; margin-top: 12px; padding: 6px 16px;
@@ -27,16 +24,32 @@
     letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(107,31,42,0.3);
   }
   .search-box { position: sticky; top: 16px; z-index: 10; margin: 24px 0; }
-  .search-box input {
-    width: 100%; padding: 16px 20px; font-size: 1rem;
+  .search-row { display: flex; gap: 10px; align-items: center; }
+  .search-row input {
+    flex: 1; padding: 16px 20px; font-size: 1rem;
     border: 2px solid #e8cfc7; border-radius: 14px; outline: none;
     background: #fff; box-shadow: 0 4px 16px rgba(107,31,42,0.08);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .search-box input:focus {
+  .search-row input:focus {
     border-color: #6b1f2a;
     box-shadow: 0 6px 24px rgba(107,31,42,0.2);
   }
+  .btn-back {
+    display: none;
+    padding: 16px 20px;
+    background: linear-gradient(90deg, #6b1f2a, #8b2c3a);
+    color: #fff; border: none; border-radius: 14px;
+    font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(107,31,42,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-back:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(107,31,42,0.4);
+  }
+  .btn-back.show { display: inline-block; }
   .category {
     background: #fff; border-radius: 16px; margin-bottom: 20px;
     box-shadow: 0 4px 16px rgba(107,31,42,0.08); overflow: hidden;
@@ -80,7 +93,10 @@
   </header>
 
   <div class="search-box">
-    <input type="text" id="search" placeholder="Buscar convidado pelo nome..." autocomplete="off">
+    <div class="search-row">
+      <input type="text" id="search" placeholder="Buscar convidado pelo nome..." autocomplete="off">
+      <button id="btnBack" class="btn-back">↩ Voltar para a lista</button>
+    </div>
   </div>
 
   <div id="noResult" class="no-result">❌ Convidado não encontrado.</div>
@@ -146,6 +162,7 @@ const normalize = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowe
 const categoriesEl = document.getElementById("categories");
 const searchInput = document.getElementById("search");
 const noResultEl = document.getElementById("noResult");
+const btnBack = document.getElementById("btnBack");
 
 function render(filter = "") {
   const term = normalize(filter.trim());
@@ -179,10 +196,18 @@ function render(filter = "") {
   }
 
   noResultEl.classList.toggle("show", !anyVisible);
+  btnBack.classList.toggle("show", term.length > 0);
 }
 
 render();
+
 searchInput.addEventListener("input", e => render(e.target.value));
+
+btnBack.addEventListener("click", () => {
+  searchInput.value = "";
+  render();
+  searchInput.focus();
+});
 </script>
 </body>
 </html>
